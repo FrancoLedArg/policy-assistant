@@ -1,0 +1,33 @@
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Setup de agentes (local)
+.agents/
+.claude/
+AGENTS.md
+CLAUDE.md
+skills-lock.json
+
+# Documentación de trabajo (local)
+/GLOSSARY.md
+/docs/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+
+# Node / Next.js / Turborepo
+node_modules/
+.next/
+.turbo/
+out/
+*.tsbuildinfo
+
+# Sistema
+.DS_Store

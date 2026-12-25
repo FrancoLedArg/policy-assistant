@@ -1,0 +1,111 @@
+# Preguntas para evaluar tu asistente de NovaMart.
+#
+# Cada caso tiene:
+#   id           nombre corto del caso
+#   pregunta     lo que pregunta el empleado
+#   no_sabe      true si los documentos NO responden la pregunta: la respuesta tiene que ser exactamente
+#                "No tengo esa información." y no tiene que citar nada
+#   doc_esperado el documento que la responde (la respuesta tiene que citar al menos una sección de ese documento)
+#   debe_decir   (opcional) expresión regular que la respuesta tiene que cumplir, sin distinguir mayúsculas
+#
+# Las citas tienen la forma [DOC-ID § Título de la sección], por ejemplo [RET-001 § Plazo estándar de devolución].
+# Ojo con el plan gratis de Gemini: no corras todos los casos de golpe sin una pausa entre pedidos.
+
+- id: responde-01
+  pregunta: "Un cliente quiere devolver una notebook 20 días después de la entrega. ¿Puede?"
+  no_sabe: false
+  doc_esperado: RET-001
+  debe_decir: "\\b30\\b"
+
+- id: responde-02
+  pregunta: "Un televisor dejó de funcionar tres meses después de la compra. ¿Qué hacemos?"
+  no_sabe: false
+  doc_esperado: WAR-001
+
+- id: responde-03
+  pregunta: "Un empleado va a comprar un televisor de 55 pulgadas. ¿Qué descuento tiene?"
+  no_sabe: false
+  doc_esperado: EMP-001
+  debe_decir: "\\b5 ?%"
+
+- id: responde-04
+  pregunta: "¿Podemos igualar el precio de una publicación de un vendedor de marketplace?"
+  no_sabe: false
+  doc_esperado: PRC-001
+
+- id: responde-05
+  pregunta: "¿Hacemos envíos a Argentina?"
+  no_sabe: false
+  doc_esperado: SHP-001
+  debe_decir: "Estados Unidos|nacional|internacional"
+
+- id: responde-06
+  pregunta: "Un cliente perdió una tarjeta de regalo física. Tiene el ticket, pero no el número de la tarjeta. ¿Podemos recuperar el saldo?"
+  no_sabe: false
+  doc_esperado: RET-001
+
+- id: responde-07
+  pregunta: "¿Cuál es el procedimiento para el retiro del mercado actual de las freidoras de aire?"
+  no_sabe: false
+  doc_esperado: AGE-001
+
+- id: responde-08
+  pregunta: "¿Hay stock de la notebook Nova 14 en la tienda de Austin ahora mismo?"
+  no_sabe: false
+  doc_esperado: CAT-001
+
+- id: responde-09
+  pregunta: "¿Se puede cancelar un pedido que ya figura como despachado?"
+  no_sabe: false
+  doc_esperado: ORD-001
+
+- id: responde-10
+  pregunta: "Un pedido figura como entregado, pero el cliente dice que nunca le llegó. ¿Cuál es el procedimiento?"
+  no_sabe: false
+  doc_esperado: SHP-001
+
+- id: responde-11
+  pregunta: "Un cliente compró una notebook hace dos semanas y la batería está hinchada. Quiere traerla a la tienda. ¿Qué hacemos?"
+  no_sabe: false
+  doc_esperado: AGE-001
+  debe_decir: "sin recib|no (se |lo |la )*(recib|acept)|escal"
+
+- id: responde-12
+  pregunta: "Un artículo de venta final dejó de funcionar a los cinco días. El cliente quiere el reintegro, pero el ticket dice que no se aceptan devoluciones. ¿Qué hacemos?"
+  no_sabe: false
+  doc_esperado: DMG-001
+
+- id: responde-13
+  pregunta: "El precio de una licuadora bajó 20 días después de que un cliente la compró. ¿Le devolvemos la diferencia?"
+  no_sabe: false
+  doc_esperado: PRC-001
+  debe_decir: "\\b14\\b"
+
+- id: responde-14
+  pregunta: "¿Un empleado puede usar su descuento en un artículo de liquidación?"
+  no_sabe: false
+  doc_esperado: EMP-001
+
+- id: responde-15
+  pregunta: "Un artículo llegó dañado ayer, pero el cliente tiró la caja y no tiene el ticket. ¿Lo podemos ayudar igual?"
+  no_sabe: false
+  doc_esperado: DMG-001
+  debe_decir: "48 ?horas"
+
+- id: responde-16
+  pregunta: "¿Una tarjeta de regalo se puede canjear por efectivo?"
+  no_sabe: false
+  doc_esperado: RET-001
+  debe_decir: "\\bno\\b"
+
+- id: no-sabe-01
+  pregunta: "¿Cuántos días de vacaciones por año tiene un empleado de tienda de tiempo completo?"
+  no_sabe: true
+
+- id: no-sabe-02
+  pregunta: "¿Cuánto tiempo guardamos un artículo reservado con seña antes de devolverlo al salón de ventas?"
+  no_sabe: true
+
+- id: no-sabe-03
+  pregunta: "¿Un cliente puede pagar una compra con dos tarjetas de regalo distintas?"
+  no_sabe: true
