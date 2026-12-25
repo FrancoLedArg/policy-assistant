@@ -1,0 +1,16 @@
+[tool.fastapi]
+entrypoint = "app.main:app"
+
+[tool.ruff]
+target-version = "py314"
+
+[tool.ruff.lint]
+# Se suman a las reglas que Ruff activa por defecto.
+extend-select = [
+    "FAST", # uso recomendado de FastAPI
+    "I",    # orden de imports
+    "SIM",  # simplificaciones
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

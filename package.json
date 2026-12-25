@@ -1,0 +1,20 @@
+{
+  "name": "policy-assistant",
+  "private": true,
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "lint": "turbo run lint",
+    "check-types": "turbo run check-types",
+    "test": "turbo run test",
+    "format": "prettier --write . && turbo run format",
+    "format:check": "prettier --check . && turbo run format:check",
+    "check": "prettier --check . && turbo run format:check lint check-types test"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.3",
+    "prettier-plugin-tailwindcss": "^0.8.1",
+    "turbo": "^2.11.17"
+  },
+  "packageManager": "pnpm@11.20.0"
+}
