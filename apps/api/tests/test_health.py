@@ -5,8 +5,8 @@ from app.main import app
 client = TestClient(app)
 
 
-def test_la_api_responde():
-    response = client.get("/estado")
+def test_health_returns_ok():
+    response = client.get("/health")
 
     assert response.status_code == 200
-    assert response.json() == {"estado": "ok"}
+    assert response.json() == {"status": "ok"}

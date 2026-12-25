@@ -1,16 +1,16 @@
-# Secretos
+# Secrets
 .env
 .env.*
 !.env.example
 
-# Setup de agentes (local)
+# Agent setup (local only)
 .agents/
 .claude/
 AGENTS.md
 CLAUDE.md
 skills-lock.json
 
-# Documentación de trabajo (local)
+# Working docs (local only)
 /GLOSSARY.md
 /docs/
 
@@ -29,5 +29,5 @@ node_modules/
 out/
 *.tsbuildinfo
 
-# Sistema
+# System
 .DS_Store

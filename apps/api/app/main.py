@@ -1,13 +1,13 @@
 from fastapi import FastAPI
 from pydantic import BaseModel
 
-app = FastAPI(title="Asistente de políticas de NovaMart")
+app = FastAPI(title="NovaMart policy assistant")
 
 
-class Estado(BaseModel):
-    estado: str
+class Health(BaseModel):
+    status: str
 
 
-@app.get("/estado")
-async def leer_estado() -> Estado:
-    return Estado(estado="ok")
+@app.get("/health")
+async def read_health() -> Health:
+    return Health(status="ok")

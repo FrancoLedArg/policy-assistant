@@ -5,11 +5,11 @@ entrypoint = "app.main:app"
 target-version = "py314"
 
 [tool.ruff.lint]
-# Se suman a las reglas que Ruff activa por defecto.
+# Added on top of Ruff's default rules.
 extend-select = [
-    "FAST", # uso recomendado de FastAPI
-    "I",    # orden de imports
-    "SIM",  # simplificaciones
+    "FAST", # FastAPI best practices
+    "I",    # import sorting
+    "SIM",  # simplifications
 ]
 
 [tool.pytest.ini_options]
