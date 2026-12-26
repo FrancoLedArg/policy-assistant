@@ -15,16 +15,22 @@ export async function* streamAnswer(question: string): AsyncGenerator<string> {
     throw new Error(`Answer request failed with status ${response.status}`);
   }
 
+  // Safari can't iterate a ReadableStream with `for await`.
   const events = response.body
     .pipeThrough(new TextDecoderStream())
-    .pipeThrough(new EventSourceParserStream());
+    .pipeThrough(new EventSourceParserStream())
+    .getReader();
 
-  for await (const event of events) {
-    if (event.event === "done") return;
-    if (event.event === "delta") {
-      yield answerDeltaSchema.parse(JSON.parse(event.data)).text;
+  try {
+    while (true) {
+      const { done, value: event } = await events.read();
+      if (done) throw new Error("Answer stream ended before it was complete");
+      if (event.event === "done") return;
+      if (event.event === "delta") {
+        yield answerDeltaSchema.parse(JSON.parse(event.data)).text;
+      }
     }
+  } finally {
+    await events.cancel();
   }
-
-  throw new Error("Answer stream ended before it was complete");
 }
