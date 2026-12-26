@@ -7,10 +7,10 @@ from langchain_core.embeddings import DeterministicFakeEmbedding
 from langchain_core.language_models import GenericFakeChatModel
 from langchain_core.vectorstores import InMemoryVectorStore
 
+from app.clients.gemini import get_chat_model
+from app.clients.policy_index import get_policy_index, to_document
 from app.main import app
-from app.policies import Section
-from app.policy_index import get_policy_index, to_document
-from app.rag import get_chat_model
+from app.services.policies import Section
 
 SECTION = Section("RET-001", "Devoluciones", "Cambios", "Se puede en cualquier tienda.")
 

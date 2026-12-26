@@ -2,7 +2,7 @@ from pathlib import Path
 
 import pytest
 
-from app.policies import InvalidPolicyError, parse_policy
+from app.services.policies import InvalidPolicyError, parse_policy
 
 COURSE_POLICIES = Path(__file__).parents[3] / "documentos"
 

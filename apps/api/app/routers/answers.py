@@ -1,27 +1,18 @@
 import logging
 from collections.abc import AsyncIterable
-from typing import Annotated
 
 from fastapi import APIRouter, Depends, Response
 from fastapi.sse import EventSourceResponse, ServerSentEvent
-from pydantic import BaseModel, StringConstraints
 
-from app.policy_index import PolicyIndexDep
-from app.rag import ChatModelDep, UnverifiedAnswerError, generate_answer
+from app.clients.gemini import ChatModelDep
+from app.clients.policy_index import PolicyIndexDep
+from app.schemas.answers import AnswerDelta, QuestionRequest
+from app.services.answering import generate_answer
+from app.services.citations import UnverifiedAnswerError
 
 logger = logging.getLogger(__name__)
 
 router = APIRouter(prefix="/answers", tags=["answers"])
-
-
-class QuestionRequest(BaseModel):
-    question: Annotated[
-        str, StringConstraints(strip_whitespace=True, min_length=1, max_length=500)
-    ]
-
-
-class AnswerDelta(BaseModel):
-    text: str
 
 
 async def forbid_transform(response: Response) -> None:

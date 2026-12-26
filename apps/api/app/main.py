@@ -1,16 +1,7 @@
 from fastapi import FastAPI
-from pydantic import BaseModel
 
-from app import answers
+from app.routers import answers, health
 
 app = FastAPI(title="NovaMart policy assistant")
 app.include_router(answers.router)
-
-
-class Health(BaseModel):
-    status: str
-
-
-@app.get("/health")
-async def read_health() -> Health:
-    return Health(status="ok")
+app.include_router(health.router)

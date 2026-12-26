@@ -1,0 +1,3 @@
+#!/bin/sh
+# Format, lint, types and tests. None of them call the model.
+pnpm check

@@ -1,6 +1,6 @@
 """Run the course's 19 questions through the same function the web uses.
 
-Usage: python -m app.evaluation
+Usage: python -m app.scripts.evaluation
 """
 
 import asyncio
@@ -13,15 +13,12 @@ from langchain_core.exceptions import ModelError
 from langchain_google_genai.embeddings import GoogleGenerativeAIError
 from pydantic import BaseModel
 
-from app.policy_index import get_policy_index
-from app.rag import (
-    NO_INFORMATION,
-    UnverifiedAnswerError,
-    generate_answer,
-    get_chat_model,
-)
+from app.clients.gemini import get_chat_model
+from app.clients.policy_index import get_policy_index
+from app.services.answering import generate_answer
+from app.services.citations import NO_INFORMATION, UnverifiedAnswerError
 
-CASES_FILE = Path(__file__).parents[3] / "evaluacion" / "preguntas.yaml"
+CASES_FILE = Path(__file__).parents[4] / "evaluacion" / "preguntas.yaml"
 # The free Gemini plan limits requests per minute.
 SECONDS_BETWEEN_QUESTIONS = 4
 # Gemini gave no answer. The case fails, but the evaluation goes on.

@@ -1,4 +1,4 @@
-import { QuestionForm } from "./question-form";
+import { QuestionForm } from "@/components/question-form";
 
 export default function Home() {
   return (

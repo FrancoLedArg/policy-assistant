@@ -1,6 +1,6 @@
 import pytest
 
-from app.evaluation import Case, load_cases, passes
+from app.scripts.evaluation import Case, load_cases, passes
 
 ANSWERABLE = Case(
     id="responde-03",

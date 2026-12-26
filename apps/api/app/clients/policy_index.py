@@ -7,19 +7,16 @@ from typing import Annotated
 from fastapi import Depends
 from langchain_core.documents import Document
 from langchain_core.vectorstores import VectorStore
-from langchain_google_genai import GoogleGenerativeAIEmbeddings
 from langchain_postgres import Column, PGEngine, PGVectorStore
 from sqlalchemy import make_url
 
+from app.clients.gemini import VECTOR_SIZE, get_embeddings
 from app.config import get_settings
-from app.policies import Policy, Section
+from app.services.policies import Policy, Section
 
 TABLE = "policy_sections"
 ID_COLUMN = "citation"
 METADATA_COLUMNS = ["doc_id", "policy_title", "heading"]
-
-EMBEDDING_MODEL = "gemini-embedding-001"
-VECTOR_SIZE = 768
 
 
 def to_document(section: Section) -> Document:
@@ -54,11 +51,7 @@ async def _open_table(engine: PGEngine) -> PGVectorStore:
     return await PGVectorStore.create(
         engine,
         table_name=TABLE,
-        embedding_service=GoogleGenerativeAIEmbeddings(
-            model=EMBEDDING_MODEL,
-            api_key=get_settings().gemini_api_key,
-            output_dimensionality=VECTOR_SIZE,
-        ),
+        embedding_service=get_embeddings(),
         id_column=ID_COLUMN,
         metadata_columns=METADATA_COLUMNS,
     )
