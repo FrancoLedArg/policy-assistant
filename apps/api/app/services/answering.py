@@ -15,13 +15,20 @@ from app.services.prompt import build_messages
 SECTIONS_PER_QUESTION = 4
 
 
+class EmptyIndexError(Exception):
+    """There are no policies to search, so no answer would mean anything."""
+
+
 async def find_sections(index: VectorStore, question: str) -> list[Document]:
     # The embeddings client ignores its own timeout option, so the limit goes here.
     async with asyncio.timeout(TIMEOUT_SECONDS):
-        return await index.asimilarity_search(question, k=SECTIONS_PER_QUESTION)
+        sections = await index.asimilarity_search(question, k=SECTIONS_PER_QUESTION)
+    if not sections:
+        raise EmptyIndexError("Run `pnpm --filter api seed` to load the policies")
+    return sections
 
 
-async def generate(
+async def stream_text(
     model: BaseChatModel, messages: list[BaseMessage]
 ) -> AsyncIterator[str]:
     async for chunk in model.astream(messages):
@@ -35,7 +42,7 @@ async def generate_answer(
     """Yield the answer in pieces, then raise UnverifiedAnswerError if it fails."""
     sections = await find_sections(index, question)
     pieces = []
-    async for text in generate(model, build_messages(question, sections)):
+    async for text in stream_text(model, build_messages(question, sections)):
         pieces.append(text)
         yield text
     check_answer("".join(pieces), [section.id for section in sections])

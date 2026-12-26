@@ -35,17 +35,13 @@ export function QuestionForm() {
         setAnswer((current) => current + text);
       }
     } catch (error) {
-      if (error instanceof UnverifiedAnswerError) {
-        // Never leave an answer on screen whose sources could not be verified.
-        setAnswer("");
-        setError("root.server", {
-          message:
-            "Quitamos la respuesta porque no pudimos verificar sus fuentes. Probá de nuevo.",
-        });
-        return;
-      }
+      // Never leave an answer on screen whose sources were not verified.
+      setAnswer("");
       setError("root.server", {
-        message: "No pudimos completar la respuesta. Probá de nuevo.",
+        message:
+          error instanceof UnverifiedAnswerError
+            ? "Quitamos la respuesta porque no pudimos verificar sus fuentes. Probá de nuevo."
+            : "No pudimos completar la respuesta. Probá de nuevo.",
       });
     }
   }

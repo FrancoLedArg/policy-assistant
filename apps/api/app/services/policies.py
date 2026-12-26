@@ -42,18 +42,14 @@ def parse_policy(markdown: str) -> Policy:
     if not blocks:
         raise InvalidPolicyError("The policy has no `##` sections")
 
-    sections = []
-    for block in blocks:
-        heading, _, text = block.partition("\n")
-        sections.append(Section(doc_id, title, heading.strip(), text.strip()))
-
     # Some policies open with text before any `##`: ESC-001 keeps its whole table
     # there. It joins the first section so it can be found and cited.
     intro = re.sub(r"^# .*$", "", intro, flags=re.MULTILINE).strip()
-    if intro:
-        first = sections[0]
-        sections[0] = Section(
-            doc_id, title, first.heading, f"{intro}\n\n{first.text}".strip()
-        )
+    sections = []
+    for block in blocks:
+        heading, _, text = block.partition("\n")
+        text = f"{intro}\n\n{text.strip()}".strip()
+        sections.append(Section(doc_id, title, heading.strip(), text))
+        intro = ""
 
     return Policy(doc_id, title, sections)

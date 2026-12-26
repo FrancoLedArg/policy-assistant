@@ -1,5 +1,6 @@
 """The RAG index: one row per policy section, stored in Neon with pgvector."""
 
+import asyncio
 from collections.abc import AsyncIterator, Iterable
 from contextlib import asynccontextmanager
 from typing import Annotated
@@ -10,7 +11,7 @@ from langchain_core.vectorstores import VectorStore
 from langchain_postgres import Column, PGEngine, PGVectorStore
 from sqlalchemy import make_url
 
-from app.clients.gemini import VECTOR_SIZE, get_embeddings
+from app.clients.gemini import TIMEOUT_SECONDS, VECTOR_SIZE, get_embeddings
 from app.config import get_settings
 from app.services.policies import Policy, Section
 
@@ -69,6 +70,10 @@ PolicyIndexDep = Annotated[VectorStore, Depends(get_policy_index, scope="lifespa
 async def rebuild_index(policies: Iterable[Policy]) -> int:
     """Replace the whole index with these policies and return the section count."""
     documents = [to_document(s) for policy in policies for s in policy.sections]
+    texts = [document.page_content for document in documents]
+    # Embed first: if Gemini fails, the current index stays in place.
+    async with asyncio.timeout(TIMEOUT_SECONDS):
+        embeddings = await get_embeddings().aembed_documents(texts)
     async with _connect(pooled=False) as engine:
         await engine.ainit_vectorstore_table(
             table_name=TABLE,
@@ -81,5 +86,10 @@ async def rebuild_index(policies: Iterable[Policy]) -> int:
             overwrite_existing=True,
         )
         index = await _open_table(engine)
-        await index.aadd_documents(documents)
+        await index.aadd_embeddings(
+            texts,
+            embeddings,
+            metadatas=[document.metadata for document in documents],
+            ids=[document.id for document in documents],
+        )
     return len(documents)

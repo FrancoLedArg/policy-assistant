@@ -18,3 +18,10 @@ def test_search_that_never_answers_is_abandoned(monkeypatch):
 
     with pytest.raises(TimeoutError):
         asyncio.run(answering.find_sections(index, "¿Puede cambiarlo?"))
+
+
+def test_empty_index_is_an_error_and_not_a_lack_of_information():
+    index = InMemoryVectorStore(DeterministicFakeEmbedding(size=8))
+
+    with pytest.raises(answering.EmptyIndexError):
+        asyncio.run(answering.find_sections(index, "¿Puede cambiarlo?"))

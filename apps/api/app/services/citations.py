@@ -15,5 +15,7 @@ def check_answer(answer: str, received_citations: Collection[str]) -> None:
     citations = re.findall(r"\[[^\]]*\]", answer)
     if NO_INFORMATION in answer or not citations:
         raise UnverifiedAnswerError("The answer has no valid source")
+    if answer.count("§") != len(citations):
+        raise UnverifiedAnswerError("The answer cites something outside brackets")
     if unknown := set(citations) - set(received_citations):
         raise UnverifiedAnswerError(f"The model never received {sorted(unknown)}")
