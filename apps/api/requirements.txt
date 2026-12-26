@@ -1,4 +1,5 @@
 fastapi[standard]==0.168.5
+httpx2==2.18.2
 langchain-google-genai==4.6.1
 langchain-postgres==0.0.19
 PyYAML==6.0.5
