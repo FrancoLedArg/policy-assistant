@@ -5,6 +5,7 @@
   "scripts": {
     "setup": "python3 -m venv .venv && .venv/bin/pip install -r requirements-dev.txt",
     "dev": ".venv/bin/fastapi dev --port 8000",
+    "seed": ".venv/bin/python -m app.seed",
     "lint": ".venv/bin/ruff check .",
     "format": ".venv/bin/ruff format .",
     "format:check": ".venv/bin/ruff format --check .",
