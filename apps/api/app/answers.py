@@ -1,4 +1,4 @@
-import asyncio
+import logging
 from collections.abc import AsyncIterable
 from typing import Annotated
 
@@ -6,12 +6,12 @@ from fastapi import APIRouter, Depends, Response
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from pydantic import BaseModel, StringConstraints
 
-router = APIRouter(prefix="/answers", tags=["answers"])
+from app.policy_index import PolicyIndexDep
+from app.rag import ChatModelDep, UnverifiedAnswerError, generate_answer
 
-PLACEHOLDER_ANSWER = (
-    "Esta es una respuesta fija de prueba. "
-    "Todavía no consulta las políticas de NovaMart."
-)
+logger = logging.getLogger(__name__)
+
+router = APIRouter(prefix="/answers", tags=["answers"])
 
 
 class QuestionRequest(BaseModel):
@@ -22,13 +22,6 @@ class QuestionRequest(BaseModel):
 
 class AnswerDelta(BaseModel):
     text: str
-
-
-async def generate_answer(question: str) -> AsyncIterable[str]:
-    """Yield the answer in pieces. The RAG will replace this placeholder."""
-    for word in PLACEHOLDER_ANSWER.split(" "):
-        yield f"{word} "
-        await asyncio.sleep(0.1)
 
 
 async def forbid_transform(response: Response) -> None:
@@ -45,7 +38,14 @@ async def forbid_transform(response: Response) -> None:
     response_class=EventSourceResponse,
     dependencies=[Depends(forbid_transform)],
 )
-async def stream_answer(request: QuestionRequest) -> AsyncIterable[ServerSentEvent]:
-    async for text in generate_answer(request.question):
-        yield ServerSentEvent(data=AnswerDelta(text=text), event="delta")
-    yield ServerSentEvent(raw_data="[DONE]", event="done")
+async def stream_answer(
+    request: QuestionRequest, index: PolicyIndexDep, model: ChatModelDep
+) -> AsyncIterable[ServerSentEvent]:
+    try:
+        async for text in generate_answer(request.question, index, model):
+            yield ServerSentEvent(data=AnswerDelta(text=text), event="delta")
+    except UnverifiedAnswerError as error:
+        logger.warning("Rejected answer: %s", error)
+        yield ServerSentEvent(raw_data="[REJECTED]", event="rejected")
+    else:
+        yield ServerSentEvent(raw_data="[DONE]", event="done")

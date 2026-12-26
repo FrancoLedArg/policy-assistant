@@ -4,7 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import * as z from "zod";
-import { streamAnswer } from "@/lib/stream-answer";
+import { streamAnswer, UnverifiedAnswerError } from "@/lib/stream-answer";
 
 const questionSchema = z.object({
   question: z
@@ -34,7 +34,16 @@ export function QuestionForm() {
       for await (const text of streamAnswer(question)) {
         setAnswer((current) => current + text);
       }
-    } catch {
+    } catch (error) {
+      if (error instanceof UnverifiedAnswerError) {
+        // Never leave an answer on screen whose sources could not be verified.
+        setAnswer("");
+        setError("root.server", {
+          message:
+            "Quitamos la respuesta porque no pudimos verificar sus fuentes. Probá de nuevo.",
+        });
+        return;
+      }
       setError("root.server", {
         message: "No pudimos completar la respuesta. Probá de nuevo.",
       });
