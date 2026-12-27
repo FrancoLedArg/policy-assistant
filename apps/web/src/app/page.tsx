@@ -1,10 +1,10 @@
-import { QuestionForm } from "@/components/question-form";
+import { QuestionChat } from "@/components/question/question-chat";
+import { PagePanel } from "@/components/store/page-panel";
 
-export default function Home() {
+export default function QuestionsPage() {
   return (
-    <main className="mx-auto flex max-w-2xl flex-col gap-6 p-6">
-      <h1 className="text-2xl font-semibold">Asistente de políticas</h1>
-      <QuestionForm />
-    </main>
+    <PagePanel title="Consultas">
+      <QuestionChat />
+    </PagePanel>
   );
 }
