@@ -4,16 +4,13 @@ Usage: python -m app.scripts.seed
 """
 
 import asyncio
-from pathlib import Path
 
 from app.clients.policy_index import rebuild_index
-from app.services.policies import parse_policy
-
-POLICIES_DIR = Path(__file__).parents[4] / "documentos"
+from app.services.policies import read_policies
 
 
 async def main() -> None:
-    policies = [parse_policy(p.read_text()) for p in sorted(POLICIES_DIR.glob("*.md"))]
+    policies = read_policies()
     sections = await rebuild_index(policies)
     print(f"Índice listo: {len(policies)} políticas, {sections} secciones.")
 

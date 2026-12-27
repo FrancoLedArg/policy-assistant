@@ -1,7 +1,11 @@
 import re
 from dataclasses import dataclass
+from datetime import date
+from pathlib import Path
 
 import yaml
+
+POLICIES_DIR = Path(__file__).parents[4] / "documentos"
 
 
 class InvalidPolicyError(ValueError):
@@ -24,6 +28,9 @@ class Section:
 class Policy:
     doc_id: str
     title: str
+    version: str
+    effective_date: date
+    owner: str
     sections: list[Section]
 
 
@@ -33,10 +40,15 @@ def parse_policy(markdown: str) -> Policy:
     if not match:
         raise InvalidPolicyError("The policy has no front matter")
     try:
-        metadata = yaml.safe_load(match[1])
+        # BaseLoader keeps every value as text, so version 2.10 doesn't become 2.1.
+        metadata = yaml.load(match[1], Loader=yaml.BaseLoader)
         doc_id, title = metadata["doc_id"], metadata["title"]
-    except (yaml.YAMLError, KeyError, TypeError) as error:
-        raise InvalidPolicyError("The front matter needs doc_id and title") from error
+        version, owner = metadata["version"], metadata["owner"]
+        effective_date = date.fromisoformat(metadata["effective_date"])
+    except (yaml.YAMLError, KeyError, TypeError, ValueError) as error:
+        raise InvalidPolicyError(
+            "The front matter needs doc_id, title, version, effective_date and owner"
+        ) from error
 
     intro, *blocks = re.split(r"^## ", match[2], flags=re.MULTILINE)
     if not blocks:
@@ -52,4 +64,10 @@ def parse_policy(markdown: str) -> Policy:
         sections.append(Section(doc_id, title, heading.strip(), text))
         intro = ""
 
-    return Policy(doc_id, title, sections)
+    return Policy(doc_id, title, version, effective_date, owner, sections)
+
+
+def read_policies() -> list[Policy]:
+    """Read the course's policies, the same files the index is built from."""
+    policies = [parse_policy(path.read_text()) for path in POLICIES_DIR.glob("*.md")]
+    return sorted(policies, key=lambda policy: policy.doc_id)
