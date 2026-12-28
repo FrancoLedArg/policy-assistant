@@ -11,16 +11,23 @@ NovaMart, sus políticas y sus números son inventados. Es el caso práctico del
 3. **Generar:** el modelo recibe las reglas, esas 4 secciones y la pregunta.
 4. **Revisar:** Python controla que cada cita sea de una sección que el modelo recibió.
 
+La web tiene dos pantallas:
+
+- **Consultas:** un chat donde la respuesta aparece a medida que se genera. Cada cita abre la política con la sección resaltada.
+- **Políticas:** la lista de las 10, con su texto completo, en solo lectura.
+
+Pedidos, Stock y Ventas, en el menú, son decorado.
+
 | Parte   | Tecnología                                       |
 | ------- | ------------------------------------------------ |
 | API     | Python, FastAPI y LangChain                      |
 | Modelos | `gemini-3.1-flash-lite` y `gemini-embedding-001` |
 | Índice  | Postgres con `pgvector`, en Neon                 |
-| Web     | Next.js, con la respuesta en streaming           |
+| Web     | Next.js, shadcn/ui y `useChat` (AI SDK)          |
 
 ## Instalar y correr
 
-Hace falta Python 3.14, Node, pnpm 11, una key de [Google AI Studio](https://aistudio.google.com/apikey) y una base Postgres de [Neon](https://neon.com). Está probado con Node 26.
+Hace falta Python 3.14, Node 22 o más nuevo, pnpm 11, una key de [Google AI Studio](https://aistudio.google.com/apikey) y una base Postgres de [Neon](https://neon.com). Está probado con Node 26.
 
 1. Instalar las dependencias:
 
@@ -80,6 +87,8 @@ Otros comandos:
 
 **Revisar las citas con Python** ([citations.py](apps/api/app/services/citations.py)). Si una respuesta cita algo que el modelo no recibió, o no cita nada, se rechaza y la web la quita de la pantalla. Esto prueba que la fuente existe, no que la frase sea cierta.
 
+**Usar `useChat` solo en la pantalla.** Maneja los mensajes, detener y reintentar. No llama a ningún modelo: un adaptador ([answer-transport.ts](apps/web/src/lib/answer-transport.ts)) traduce lo que responde la API, que sigue siendo FastAPI con LangChain y Gemini. Cada pregunta viaja sola: el chat no tiene memoria.
+
 **Evaluar lo mismo que se usa.** La evaluación y la web llaman a la misma función.
 
 ## Resultado de la evaluación
@@ -109,7 +118,7 @@ El resultado cambia entre corridas: una anterior, con las mismas reglas en el pr
 - Corregir `responde-07` y repetir la evaluación varias veces, para medir cuánto varía en vez de mirar una sola corrida.
 - Que la evaluación use una rama de Neon propia: hoy lee la misma base que la app.
 - Revisar el límite de 20 segundos y los reintentos para cuando Gemini no responde a tiempo.
-- Agregar, reemplazar y eliminar políticas desde la web. Hoy se cambian en `documentos/` y se vuelve a cargar todo.
+- Agregar, reemplazar y eliminar políticas desde la web. Hoy la web solo las muestra: se cambian en `documentos/` y se vuelve a cargar todo.
 - Probar el asistente con órdenes escondidas en los documentos.
 
 ## Nota: si esto pasara a producción
